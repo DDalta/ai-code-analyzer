@@ -1,0 +1,37 @@
+import logging
+
+from app.core.exceptions import LLMError
+from app.llm.base import LLMClient
+from app.llm.prompts import get_system_prompt, get_user_prompt
+from app.models.events  import ErrorEvent, JobDone, JobStarted, LLMResponse
+from app.services.job import Job
+
+logger = logging.getLogger(__name__)
+
+async def run_job_pipeline(job: Job, llm: LLMClient) -> None: 
+    try:
+        await job.publish(
+            JobStarted(
+                job_id=job.id,
+                filename=job.filename,
+                language=job.language
+            )
+        )
+
+        system_prompt = get_system_prompt()
+        user_prompt = get_user_prompt(job.filename, job.language, job.content)
+
+        async for piece in llm.stream(system_prompt, user_prompt):
+            await job.publish(LLMResponse(section='review', text=piece))
+
+        await job.publish(JobDone())
+        await job.finish('completed')
+
+    except LLMError as e:
+        logger.warning('LLM call failed for job %s: %s', job.id, e)
+        await job.publish(ErrorEvent(code='llm_error', message='The AI reqeust failed.'))
+        await job.finish('failed')
+    except Exception:
+        logger.exception('Pipeline crashed for job %s', job.id)
+        await job.publish(ErrorEvent(code='internal_error', message='Analysis failed unexpectedly.'))
+        await job.finish('failed')

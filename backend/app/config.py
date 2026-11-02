@@ -1,0 +1,34 @@
+from pathlib import Path
+from typing import Literal
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import SecretStr, BaseModel, Field
+
+BASE_DIR = Path(__file__).resolve().parent
+
+class LLMSettings(BaseModel):
+    provider: Literal['fake', 'openai', 'google', 'anthropic'] = 'google'
+    model: str = ''
+    api_key: SecretStr | None = None
+    temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+    max_tokens: int = Field(default=4096, gt=0)
+    system_prompt: str | None = None
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / '.env',
+        env_file_encoding='utf-8',
+        env_nested_delimiter='__',
+        extra='ignore',
+        case_sensitive=False
+    )
+
+    app_name: str = 'CodeAnalyzerProject'
+    debug: bool = True
+
+    max_upload_bytes: int = 100000 # 100KB
+
+    # Nested groups
+    llm: LLMSettings = Field(default_factory=LLMSettings)
+
+
+settings = Settings()

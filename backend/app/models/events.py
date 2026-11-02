@@ -1,0 +1,33 @@
+'''
+The event contract: every message the server streams to the browser.
+
+Each event is a small JSON object with a `type`.
+'''
+
+from typing import Literal
+from pydantic import BaseModel
+
+class JobStarted(BaseModel):
+    type: Literal['job_started'] = 'job_started'
+    job_id: str
+    filename: str
+    language: str
+
+class JobCreated(BaseModel):
+    type: Literal['job_created'] = 'job_created'
+    job_id: str
+
+class LLMResponse(BaseModel):
+    '''A piece of the LLM's response.'''
+    type: Literal['llm_response'] = 'llm_response'
+    section: str = 'review'
+    text: str
+
+class JobDone(BaseModel):
+    type: Literal['job_done'] = 'job_done'
+
+class ErrorEvent(BaseModel):
+    '''Error event to show the front end'''
+    type: Literal['error'] = 'error'
+    code: str
+    message: str
