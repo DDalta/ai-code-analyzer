@@ -20,3 +20,6 @@ async def test_upload_then_stream(client: AsyncClient):
     assert events[0][1]['type'] == 'job_started'
     assert events[0][1]['filename'] == 'demo.py'
     assert events[-1][1]['type'] == 'job_done'
+
+async def test_health(client):
+    assert (await client.get("/api/health")).json() == {"status": "ok"}
