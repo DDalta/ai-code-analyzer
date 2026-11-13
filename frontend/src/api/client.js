@@ -5,7 +5,7 @@ export async function uploadFile(file) {
     formData.append("file", file);
 
     try {
-        const response = await axios.post("url", formData, {
+        const response = await axios.post("http://localhost:8000/api/jobs", formData, {
             headers: {
                 "Content-Type": "multipart/form-data"
             }
@@ -15,7 +15,6 @@ export async function uploadFile(file) {
         console.error("Request failed: ", error);
     }
     
-
 }
 
 export async function createStream(jobId) {
