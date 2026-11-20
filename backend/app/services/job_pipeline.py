@@ -29,7 +29,7 @@ async def run_job_pipeline(job: Job, llm: LLMClient) -> None:
 
     except LLMError as e:
         logger.warning('LLM call failed for job %s: %s', job.id, e)
-        await job.publish(ErrorEvent(code='llm_error', message='The AI reqeust failed.'))
+        await job.publish(ErrorEvent(code='llm_error', message='The AI request failed.'))
         await job.finish('failed')
     except Exception:
         logger.exception('Pipeline crashed for job %s', job.id)

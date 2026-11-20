@@ -1,7 +1,7 @@
 from pathlib import PurePath
 from fastapi import APIRouter, UploadFile, Depends, Request, Header
-from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from fastapi.sse import EventSourceResponse, ServerSentEvent
+from collections.abc import AsyncIterable
 
 from app.config import settings
 from app.llm.base import LLMClient
@@ -18,7 +18,7 @@ router = APIRouter()
 async def create_job(
     file: UploadFile,
     llm: LLMClient = Depends(get_llm_client)
-):
+) -> JobCreated:
 
     # Read at most limit+1 bytes. Never trust the client's claimed size, and
     # this stops a huge upload from filling memory: if limit+1 bytes,
@@ -40,28 +40,30 @@ async def get_job(job_id: str):
     job = job_manager.get(job_id)
     return {'job_id': job.id, 'status': job.status, 'event_count': len(job.events)}
 
-@router.get('/jobs/{job_id}/stream')
+@router.get('/jobs/{job_id}/stream', response_class=EventSourceResponse)
 async def stream_events(
     job_id: str,
     request: Request,
     last_event_id: str | None = Header(default=None)
-):
+) -> AsyncIterable[ServerSentEvent]:
     job = job_manager.get(job_id)
 
     start = int(last_event_id) + 1 if last_event_id and last_event_id.isdigit() else 0
 
-    async def generate():
-        async for event_id, event in job.subscribe(start):
-            if await request.is_disconnected():
-                break
-            yield format_sse(event_id, event)
+    async for event_id, event in job.subscribe(start):
+        yield format_sse(event_id, event)
 
-    return StreamingResponse(
-        generate(),
-        media_type='text/event-stream',
-        headers={
-            'Cache-Control': 'no-cache',
-            'X-Accel-Buffering': 'no'
-        }
-    )
+    # async def generate():
+    #     async for event_id, event in job.subscribe(start):
+    #         if await request.is_disconnected():
+    #             break
+    #         yield format_sse(event_id, event)
+
+    # return EventSourceResponse(
+    #     generate(),
+    #     headers={
+    #         'Cache-Control': 'no-cache',
+    #         'X-Accel-Buffering': 'no'
+    #     }
+    # )
 

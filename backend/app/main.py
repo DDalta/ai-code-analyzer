@@ -5,11 +5,11 @@ from fastapi.responses import JSONResponse
 from app.api.v1.health import router as health_router
 from app.api.v1.jobs import router as jobs_router
 from app.core.exceptions import AppError
-# uv run uvicorn app.main:app --reload
+# uv run uvicorn app.main:app --reload --port 3000
 app = FastAPI()
 
 origins = [
-    'http://localhost:3000'
+    'http://localhost:5173'
 ]
 
 app.add_middleware(

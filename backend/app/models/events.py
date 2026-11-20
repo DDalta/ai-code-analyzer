@@ -7,15 +7,15 @@ Each event is a small JSON object with a `type`.
 from typing import Literal
 from pydantic import BaseModel
 
+class JobCreated(BaseModel):
+    type: Literal['job_created'] = 'job_created'
+    job_id: str
+
 class JobStarted(BaseModel):
     type: Literal['job_started'] = 'job_started'
     job_id: str
     filename: str
     language: str
-
-class JobCreated(BaseModel):
-    type: Literal['job_created'] = 'job_created'
-    job_id: str
 
 class LLMResponse(BaseModel):
     '''A piece of the LLM's response.'''
