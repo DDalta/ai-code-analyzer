@@ -11,15 +11,20 @@ const initialState = {
 }
 
 function eventReducer(state, action) {
-    let data = action?.payload?.data;
+    let data = {}
 
-    while (typeof data === "string") {
-        try {
-            data = JSON.parse(data);
-        } catch (error) {
-            console.error("Failed to parse event payload", error);
-            break;
+    if (action?.payload?.data) {
+        data = action?.payload?.data;
+        while (typeof data === "string") {
+            try {
+                data = JSON.parse(data);
+            } catch (error) {
+                console.error("Failed to parse event payload", error);
+                break;
+            }
         }
+    } else {
+        data = action?.payload;
     }
 
     switch (action.type) {
@@ -62,7 +67,7 @@ function eventReducer(state, action) {
             return {
                 ...state,
                 event: "error",
-                error: data,
+                error: data.message,
             };
         case "reset": {
             return initialState;
@@ -111,9 +116,11 @@ export function useAnalysisJob() {
                     },
                     "error": (event) => {
                         if (event.data) {
+                            // from server
                             dispatch({ type: "error", payload: event });
                         } else {
-                            dispatch({ type: "error", payload: { error: "Connection Lost" } });
+                            // from client
+                            dispatch({ type: "error", payload: { message: "Connection Lost" } });
                         }
                         cleanupStream();
                     }

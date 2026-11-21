@@ -13,8 +13,8 @@ export async function uploadFile(file) {
         console.log(response);
         const jobId = response.data.job_id;
         return jobId;
-    } catch (error) {
-        console.error("Request failed: ", error);
+    } catch (err) {
+        console.error("Request failed: ", err);
     }
 }
 
