@@ -1,5 +1,3 @@
-import React from 'react';
-import { useAnalysisJob } from '../hooks/useAnalysisJob';
 
 const UploadFile = ({startAnalysis}) => {
 
@@ -12,9 +10,13 @@ const UploadFile = ({startAnalysis}) => {
 
   return (
     <>
-        <h3>Upload a File</h3>
+        <h3>Upload a File!</h3>
         <form>
-            <input type="file" accept=".txt" onChange={handleFileUpload}></input>
+            <input 
+              type="file"
+              accept=".txt,.py,.json,.js,.jsx,.ts,.tsx,.java,.go,.rs,.c,.h,.cpp,.cs,.rb,.php,.sh,.sql,.html,.css,.yaml,.yml,.md"
+              onChange={handleFileUpload}>
+            </input>
         </form>
     </>
   )

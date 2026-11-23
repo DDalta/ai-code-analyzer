@@ -10,7 +10,11 @@ function App() {
   return (
     <>
       <h1>AI CODE ANALYZER</h1>
-      <UploadFile startAnalysis={startAnalysis}/>
+      {
+        event === "idle" && (
+          <UploadFile startAnalysis={startAnalysis}/>
+        )
+      }
 
       {
           event !== "idle" && (

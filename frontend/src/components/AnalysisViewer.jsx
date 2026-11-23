@@ -5,7 +5,7 @@ import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { dracula } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 export default function AnalysisViewer({content, event}) {
-  if (!content && event == "idle") return null;
+  if (!content && event === "idle") return null;
   
   const analysisComponents = {
     code: ({classname, children, ...props}) => {
@@ -35,7 +35,10 @@ export default function AnalysisViewer({content, event}) {
       <h3>Analysis Report</h3>
       <div>
         {/* https://strapi.io/blog/react-markdown-complete-guide-security-styling#adding-syntax-highlighting-to-code-blocks */}
-        <ReactMarkdown components={analysisComponents}>
+        <ReactMarkdown 
+          remarkPlugins={[remarkGfm]}
+          components={analysisComponents}
+        >
           {content || "Waiting for analysis report..."} 
         </ReactMarkdown>
         {event === 'llm_response' && (
