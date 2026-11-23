@@ -8,10 +8,10 @@ export default function AnalysisViewer({content, event}) {
   if (!content && event === "idle") return null;
   
   const analysisComponents = {
-    code: ({classname, children, ...props}) => {
+    code: ({className, children, ...props}) => {
       const match = /language-(\w+)/.exec(className || "");
       if (!match) {
-        return <code className={classname} {...props}>
+        return <code className={className} {...props}>
           {children}
         </code>
       }
