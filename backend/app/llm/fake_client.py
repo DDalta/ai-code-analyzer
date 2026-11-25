@@ -20,7 +20,7 @@ Switch LLM_PROVIDER to a real provider to get a real review.
 '''
 
 class FakeClient(LLMClient):
-    def __init__(self, delay: float = 0.03):
+    def __init__(self, delay: float = 0.08):
         self.delay = delay
 
     async def stream(self, system_prompt: str, user_prompt: str) -> AsyncIterable[str]:

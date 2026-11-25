@@ -5,7 +5,7 @@ import { useAnalysisJob } from './hooks/useAnalysisJob';
 function App() {
 
   const { state, startAnalysis, resetAnalysis } = useAnalysisJob();
-  const { event, fileName, language, accumulatedText, error } = state;
+  const { event, fileName, language, summary, error } = state;
   
   return (
     <>
@@ -26,10 +26,11 @@ function App() {
                 {event === "llm_response" && "Receiving streamed analysis..."}
                 {event === "job_done" && "Analysis complete successfully!"}
                 {event === "error" && `Error: ${error}`}
+                {event === "job_error" && `Error: ${error}`}
               </p>
             </div>
         )}
-        <AnalysisViewer content={accumulatedText} event={event}/>
+        <AnalysisViewer content={summary} event={event}/>
         {
           event !== "idle" && (
             <button onClick={resetAnalysis}> RESET </button>

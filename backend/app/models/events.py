@@ -28,6 +28,6 @@ class JobDone(BaseModel):
 
 class ErrorEvent(BaseModel):
     '''Error event to show the front end'''
-    type: Literal['error'] = 'error'
+    type: Literal['job_error'] = 'job_error'
     code: str
     message: str
