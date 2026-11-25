@@ -1,4 +1,5 @@
 import logging
+from time import monotonic
 
 from app.core.exceptions import LLMError
 from app.llm.base import LLMClient
@@ -18,11 +19,7 @@ async def run_job_pipeline(job: Job, llm: LLMClient) -> None:
             )
         )
 
-        system_prompt = get_system_prompt()
-        user_prompt = get_user_prompt(job.filename, job.language, job.content)
-
-        async for piece in llm.stream(system_prompt, user_prompt):
-            await job.publish(LLMResponse(section='review', text=piece))
+        await stream_batch(job, llm)
 
         await job.publish(JobDone())
         await job.finish('completed')
@@ -35,3 +32,22 @@ async def run_job_pipeline(job: Job, llm: LLMClient) -> None:
         logger.exception('Pipeline crashed for job %s', job.id)
         await job.publish(ErrorEvent(code='internal_error', message='Analysis failed unexpectedly.'))
         await job.finish('failed')
+
+async def stream_batch(job: Job, llm: LLMClient) -> None:
+    pending, last_flush = [], monotonic()
+
+    system_prompt = get_system_prompt()
+    user_prompt = get_user_prompt(job.filename, job.language, job.content)
+    
+    async for piece in llm.stream(system_prompt, user_prompt):
+        pending.append(piece)
+
+        # 50ms have passed
+        if monotonic() - last_flush >= 0.05:
+            await job.publish(LLMResponse(section='review', text="".join(pending)))
+            pending.clear()
+            last_flush = monotonic()
+
+    if pending:
+        await job.publish(LLMResponse(section='review', text="".join(pending)))
+        
