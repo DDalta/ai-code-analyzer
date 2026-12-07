@@ -13,6 +13,11 @@ class LLMSettings(BaseModel):
     max_tokens: int = Field(default=4096, gt=0)
     system_prompt: str | None = None
 
+class ChunkingSettings(BaseModel):
+    max_chunk_chars: int = 12_000
+    min_chunk_chars: int = 50
+    max_chunks_per_job: int = 24
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / '.env',
@@ -29,6 +34,7 @@ class Settings(BaseSettings):
 
     # Nested groups
     llm: LLMSettings = Field(default_factory=LLMSettings)
+    chunking: ChunkingSettings = Field(default_factory=ChunkingSettings)
 
 
 settings = Settings()

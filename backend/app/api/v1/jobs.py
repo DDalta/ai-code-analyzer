@@ -52,18 +52,3 @@ async def stream_events(
 
     async for event_id, event in job.subscribe(start):
         yield format_sse(event_id, event)
-
-    # async def generate():
-    #     async for event_id, event in job.subscribe(start):
-    #         if await request.is_disconnected():
-    #             break
-    #         yield format_sse(event_id, event)
-
-    # return EventSourceResponse(
-    #     generate(),
-    #     headers={
-    #         'Cache-Control': 'no-cache',
-    #         'X-Accel-Buffering': 'no'
-    #     }
-    # )
-

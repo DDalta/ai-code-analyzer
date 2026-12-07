@@ -1,0 +1,208 @@
+import logging
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from bisect import bisect_right
+from uuid import uuid4
+
+from chonkie import CodeChunker
+from chonkie.types import Chunk as ChonkieChunk
+
+from app.config import settings
+
+logger = logging.getLogger(__name__)
+
+class ChunkingError(Exception):
+    pass
+class ChunkValidationError(Exception):
+    pass
+
+# Types
+@dataclass(frozen=True)
+class RangeUnit:
+    start_line: int
+    end_line: int
+
+@dataclass
+class Chunk:
+    id: str = field(default_factory=f"jobchnk_{uuid4().hex}")
+    index: int
+    text: str = field(repr=False)
+    start_line: int
+    end_line: int
+    split: bool = field(default=False)
+
+
+# Segmenters
+class BaseChunker(ABC):
+    @abstractmethod
+    def chunk(self, text: str) -> list[ChonkieChunk | Chunk]:
+        pass
+
+class ChonkieChunker(BaseChunker):
+    def __init__(self, language: str):
+        self.language = language
+        self._chunker = CodeChunker(
+            language=self.language,
+            tokenizer = "character",
+            chunk_size = settings.chunking.max_chunk_chars,
+            min_characters_per_chunk=settings.chunking.min_chunk_chars
+        )
+
+    def chunk(self, text: str) -> list[ChonkieChunk]:
+        raw_chunks = self._chunker.chunk(text)
+
+        if not raw_chunks:
+            raise ChunkingError("Chonkie returned no chunks")
+
+        # for chunk in raw_chunks:
+        #     if text[chunk.start_index:chunk.end_index] != chunk.text:
+        #         raise ChunkingError("Chonkie offsets don't match text")
+
+        return raw_chunks
+
+class FallbackChunker(BaseChunker):
+    def chunk(self, text: str) -> list[Chunk]:
+        accumulated_lines = ""
+        # TODO
+
+# Services
+def normalize(text: str) -> tuple[str, str]:
+    """Returns the normalization and lines from the text content."""
+    norm = text.replace("\r\n", "\n").replace("\r", "\n")
+    split = norm.split("\n")
+
+    # dont want last line to have a newline char
+    lines = [l + "\n" for l in split[:-1]]
+    if split[-1]: lines += [split[-1]]
+    return norm, lines
+
+def get_line_offsets(text: str) -> list[int]:
+    """Returns all starting line offsets."""
+    offsets = [0]
+    for i, char in enumerate(text):
+        if char == "\n":
+            offsets.append(i + 1)
+    return offsets
+
+def get_line_ranges(chunks: list[ChonkieChunk], line_offsets: list[int], n_lines: int) -> list[RangeUnit]:
+    """Returns the conversion of character positions to line ranges from the chunker."""
+    start_lines = sorted({bisect_right(line_offsets, c.start_index) for c in chunks}) # get the starting line for each chunk
+    if not start_lines: return []
+
+    end_lines = [s - 1 for s in start_lines[1:]] + [n_lines]
+
+    return [RangeUnit(s, e) for s, e in zip(start_lines, end_lines)]
+
+def build_chunks(ranges: list[RangeUnit], content_lines: list[str], max_size: int) -> list[Chunk]:
+    """Builds chunks from a list of line ranges. Merges ranges that fit within the chunk character limit and splits if they exceed it."""
+    curr_range: RangeUnit | None = None
+    chunks_out: list[Chunk] = []
+    chunk_index = 0
+
+    def get_text(start, end) -> str:
+        """Gets full content from line range"""
+        return "".join(content_lines[start-1, end])
+
+    def build_chunk(range: RangeUnit, content: str, split: bool = False) -> None:
+        """Builds a chunk."""
+        nonlocal chunk_index
+        chunk = Chunk(
+            index = chunk_index,
+            text = content,
+            start_line = range.start_line,
+            end_line = range.end_line,
+            split = split
+        )
+        chunks_out.append(chunk)
+        chunk_index += 1
+
+    def flush_range() -> None:
+        """Builds a chunk from the current line range and resets current range."""
+        nonlocal curr_range
+        if not curr_range: return
+        build_chunk(curr_range, get_text(curr_range.start_line, curr_range.end_line))
+        curr_range = None
+
+    def split_range(start: int, end: int) -> None:
+        """Splits a line range."""
+        nonlocal curr_range
+        s: int = start
+        content: str = ""
+        for l in range(start, end + 1):
+            line: str = get_text(l, l)
+
+            # check if line itself can fit in a chunk
+            if len(line) <= max_size:
+                # if line + accumulated content fits in a chunk
+                if len(content + line) <= max_size:
+                    content += line
+                else:
+                    # merging would go over limit, flush accumulated content into new chunk and reset
+                    build_chunk(RangeUnit(s, l - 1), content)
+                    content = line
+                    s = l
+            else:
+                # line itself is bigger than max_size, split the line.
+                for c in range(0, len(line), max_size):
+                    build_chunk(RangeUnit(l, l), line[c:c + max_size], split=True)
+                s = l + 1
+
+        # remaining lines fit in a chunk. Add them to the current range.
+        if s <= end:
+            curr_range = RangeUnit(s, end)
+
+    for r in ranges:
+        start, end = r
+
+        # if range of lines is under the max size
+        if len(get_text(start, end)) <= max_size:
+            # if range of lines + accumulated range of lines fits under max size
+            if curr_range and len(get_text(curr_range.start_line, end)) <= max_size:
+                curr_range = RangeUnit(curr_range.start_line, end)
+            else:
+                flush_range()
+                curr_range = RangeUnit(start, end)
+        else:
+            # range of lines is too big, flush current accumulated range then split new range
+            flush_range()
+            split_range(start, end)
+
+    return chunks_out
+
+def run_chunker(text: str, lines: list[str], language: str, max_size: int) -> list[Chunk]:
+    """Attempts Chonkie method. Runs fallback chunker if fails."""
+
+    def attempt_chonkie() -> list[ChonkieChunk]:
+        """Attempts chunking through Chonkie."""
+        try:
+            return ChonkieChunker(language).chunk(text)
+        except Exception as e:
+            logger.warning(f"Chonkie failed: {e}")
+            raise ChunkingError(f"Chonkie failed: {e}") from e
+
+    try:
+        raw_chunks = attempt_chonkie(text, language)
+        
+        line_offsets = get_line_offsets(text)
+        line_ranges = get_line_ranges(raw_chunks, line_offsets, len(lines))
+        return build_chunks(line_ranges, lines, max_size)
+    except Exception as e:
+        logger.warning(f"Error occured while attempting Chonkie procedure: {e}. Running fallback chunker...")
+        return FallbackChunker().chunk(text)
+
+def validate(chunks: list[Chunk]) -> bool:
+    pass
+
+def chunk_document(text: str, filename: str, language: str) -> list[Chunk]:
+    """Chunks text."""
+    content, content_lines = normalize(text)
+    if not content.strip():
+        raise ValueError("File is empty.")
+
+    try:
+        chunks = run_chunker(content, content_lines, language, settings.max_chunk_chars)
+        validate(chunks)
+        return chunks
+    except Exception as e:
+        logger.exception(f"Unexpected error while chunking file: {filename}: {e}")
+        raise ChunkingError(f"Chunking failed for file: {filename}: {e}") from e
