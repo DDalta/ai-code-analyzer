@@ -1,5 +1,4 @@
 import logging
-from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from bisect import bisect_right
 from uuid import uuid4
@@ -19,6 +18,7 @@ class ChunkValidationError(Exception):
 # Types
 @dataclass(frozen=True)
 class RangeUnit:
+    """Represents a document slice defined by line ranges."""
     start_line: int
     end_line: int
 
@@ -33,37 +33,33 @@ class Chunk:
 
 
 # Segmenters
-class BaseChunker(ABC):
-    @abstractmethod
-    def chunk(self, text: str) -> list[ChonkieChunk | Chunk]:
-        pass
+def _chunk_chonkie(text: str, language: str) -> list[ChonkieChunk]:
+    chunker = CodeChunker(
+        language=language,
+        tokenizer = "character",
+        chunk_size = settings.chunking.max_chunk_chars,
+        min_characters_per_chunk=settings.chunking.min_chunk_chars
+    )
+    raw_chunks = chunker.chunk(text)
 
-class ChonkieChunker(BaseChunker):
-    def __init__(self, language: str):
-        self.language = language
-        self._chunker = CodeChunker(
-            language=self.language,
-            tokenizer = "character",
-            chunk_size = settings.chunking.max_chunk_chars,
-            min_characters_per_chunk=settings.chunking.min_chunk_chars
-        )
+    if not raw_chunks:
+        raise ChunkingError("Chonkie returned no chunks")
+    
+    # for chunk in raw_chunks:
+    #     if text[chunk.start_index:chunk.end_index] != chunk.text:
+    #         raise ChunkingError("Chonkie offsets don't match text")
 
-    def chunk(self, text: str) -> list[ChonkieChunk]:
-        raw_chunks = self._chunker.chunk(text)
+    return raw_chunks
 
-        if not raw_chunks:
-            raise ChunkingError("Chonkie returned no chunks")
-
-        # for chunk in raw_chunks:
-        #     if text[chunk.start_index:chunk.end_index] != chunk.text:
-        #         raise ChunkingError("Chonkie offsets don't match text")
-
-        return raw_chunks
-
-class FallbackChunker(BaseChunker):
-    def chunk(self, text: str) -> list[Chunk]:
-        accumulated_lines = ""
-        # TODO
+def _chunk_by_lines(lines: list[str], max_size: int) -> list[int]:
+    start_line_offsets: list[int] = [1]
+    
+    s = 1
+    for i in range(1, len(lines) + 1):
+        if not len("".join(lines[s - 1:i])) <= max_size:
+            start_line_offsets.append(s)
+            s = i
+    return start_line_offsets
 
 # Services
 def normalize(text: str) -> tuple[str, str]:
@@ -77,21 +73,19 @@ def normalize(text: str) -> tuple[str, str]:
     return norm, lines
 
 def get_line_offsets(text: str) -> list[int]:
-    """Returns all starting line offsets."""
+    """Returns the starting character offset of each line in the text."""
     offsets = [0]
     for i, char in enumerate(text):
         if char == "\n":
             offsets.append(i + 1)
     return offsets
 
-def get_line_ranges(chunks: list[ChonkieChunk], line_offsets: list[int], n_lines: int) -> list[RangeUnit]:
-    """Returns the conversion of character positions to line ranges from the chunker."""
-    start_lines = sorted({bisect_right(line_offsets, c.start_index) for c in chunks}) # get the starting line for each chunk
-    if not start_lines: return []
-
-    end_lines = [s - 1 for s in start_lines[1:]] + [n_lines]
-
-    return [RangeUnit(s, e) for s, e in zip(start_lines, end_lines)]
+def get_line_ranges(start_line_offsets: list[int], n_lines: int) -> list[RangeUnit]:
+    """Returns a list of RangeUnits from a list of offsets of first line from each chunk slice."""
+    if not start_line_offsets: return []
+    end_lines = [s - 1 for s in start_line_offsets[1:]] + [n_lines]
+    
+    return [RangeUnit(s, e) for s, e in zip(start_line_offsets, end_lines)]
 
 def build_chunks(ranges: list[RangeUnit], content_lines: list[str], max_size: int) -> list[Chunk]:
     """Builds chunks from a list of line ranges. Merges ranges that fit within the chunk character limit and splits if they exceed it."""
@@ -171,27 +165,26 @@ def build_chunks(ranges: list[RangeUnit], content_lines: list[str], max_size: in
 
 def run_chunker(text: str, lines: list[str], language: str, max_size: int) -> list[Chunk]:
     """Attempts Chonkie method. Runs fallback chunker if fails."""
+    line_offsets = get_line_offsets(text)
 
     def attempt_chonkie() -> list[ChonkieChunk]:
         """Attempts chunking through Chonkie."""
         try:
-            return ChonkieChunker(language).chunk(text)
+            return _chunk_chonkie(text, language)
         except Exception as e:
             logger.warning(f"Chonkie failed: {e}")
             raise ChunkingError(f"Chonkie failed: {e}") from e
 
     try:
-        raw_chunks = attempt_chonkie(text, language)
-        
-        line_offsets = get_line_offsets(text)
-        line_ranges = get_line_ranges(raw_chunks, line_offsets, len(lines))
-        return build_chunks(line_ranges, lines, max_size)
+        raw_chunks = attempt_chonkie()
+        start_line_offsets = sorted({bisect_right(line_offsets, c.start_index) for c in raw_chunks}) # get the starting line for each chunk
     except Exception as e:
         logger.warning(f"Error occured while attempting Chonkie procedure: {e}. Running fallback chunker...")
-        return FallbackChunker().chunk(text)
+        start_line_offsets = _chunk_by_lines(lines, max_size)
+        # start_line_offsets = sorted({bisect_right(line_offsets, c.start_index) for c in raw_chunks}) # get the starting line for each chunk
 
-def validate(chunks: list[Chunk]) -> bool:
-    pass
+    line_ranges = get_line_ranges(start_line_offsets, len(lines))
+    return build_chunks(line_ranges, lines, max_size)
 
 def chunk_document(text: str, filename: str, language: str) -> list[Chunk]:
     """Chunks text."""
@@ -201,7 +194,6 @@ def chunk_document(text: str, filename: str, language: str) -> list[Chunk]:
 
     try:
         chunks = run_chunker(content, content_lines, language, settings.max_chunk_chars)
-        validate(chunks)
         return chunks
     except Exception as e:
         logger.exception(f"Unexpected error while chunking file: {filename}: {e}")
