@@ -24,12 +24,12 @@ class RangeUnit:
 
 @dataclass
 class Chunk:
-    id: str = field(default_factory=f"jobchnk_{uuid4().hex}")
     index: int
     text: str = field(repr=False)
     start_line: int
     end_line: int
-    split: bool = field(default=False)
+    split: bool = field(default=False) # True if a RangeUnit exceeded the character limit and split as a result.
+    id: str = field(default_factory=lambda: f"jobchnk_{uuid4().hex}")
 
 
 # Segmenters
@@ -62,7 +62,7 @@ def _chunk_by_lines(lines: list[str], max_size: int) -> list[int]:
     return start_line_offsets
 
 # Services
-def normalize(text: str) -> tuple[str, str]:
+def normalize(text: str) -> tuple[str, list[str]]:
     """Returns the normalization and lines from the text content."""
     norm = text.replace("\r\n", "\n").replace("\r", "\n")
     split = norm.split("\n")
@@ -95,7 +95,7 @@ def build_chunks(ranges: list[RangeUnit], content_lines: list[str], max_size: in
 
     def get_text(start, end) -> str:
         """Gets full content from line range"""
-        return "".join(content_lines[start-1, end])
+        return "".join(content_lines[start-1:end])
 
     def build_chunk(range: RangeUnit, content: str, split: bool = False) -> None:
         """Builds a chunk."""
@@ -132,7 +132,7 @@ def build_chunks(ranges: list[RangeUnit], content_lines: list[str], max_size: in
                     content += line
                 else:
                     # merging would go over limit, flush accumulated content into new chunk and reset
-                    build_chunk(RangeUnit(s, l - 1), content)
+                    build_chunk(RangeUnit(s, l - 1), content, split=True)
                     content = line
                     s = l
             else:
@@ -146,7 +146,8 @@ def build_chunks(ranges: list[RangeUnit], content_lines: list[str], max_size: in
             curr_range = RangeUnit(s, end)
 
     for r in ranges:
-        start, end = r
+        start = r.start_line
+        end = r.end_line
 
         # if range of lines is under the max size
         if len(get_text(start, end)) <= max_size:
@@ -160,6 +161,8 @@ def build_chunks(ranges: list[RangeUnit], content_lines: list[str], max_size: in
             # range of lines is too big, flush current accumulated range then split new range
             flush_range()
             split_range(start, end)
+
+    flush_range()
 
     return chunks_out
 
@@ -181,7 +184,6 @@ def run_chunker(text: str, lines: list[str], language: str, max_size: int) -> li
     except Exception as e:
         logger.warning(f"Error occured while attempting Chonkie procedure: {e}. Running fallback chunker...")
         start_line_offsets = _chunk_by_lines(lines, max_size)
-        # start_line_offsets = sorted({bisect_right(line_offsets, c.start_index) for c in raw_chunks}) # get the starting line for each chunk
 
     line_ranges = get_line_ranges(start_line_offsets, len(lines))
     return build_chunks(line_ranges, lines, max_size)

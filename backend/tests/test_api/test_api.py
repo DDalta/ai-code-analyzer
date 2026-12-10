@@ -2,7 +2,7 @@ import json
 import pytest
 from httpx import AsyncClient
 
-from tests.conftest import upload, parse_see
+from backend.tests.test_api.conftest import upload, parse_see
 
 # uv run pytest -s tests/test_api.py
 

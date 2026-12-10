@@ -14,9 +14,9 @@ class LLMSettings(BaseModel):
     system_prompt: str | None = None
 
 class ChunkingSettings(BaseModel):
-    max_chunk_chars: int = 12_000
-    min_chunk_chars: int = 50
-    max_chunks_per_job: int = 24
+    max_chunk_chars: int = Field(default=12_000)
+    min_chunk_chars: int = Field(default=50)
+    max_chunks_per_job: int = Field(default=24)
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(

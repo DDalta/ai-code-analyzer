@@ -18,8 +18,10 @@ def anyio_backend():
 @pytest.fixture
 async def client() -> AsyncGenerator[AsyncClient]:
     app.dependency_overrides[get_llm_client] = lambda: FakeClient()
+    # sets up an asynchronous test client to send HTTP requests directly to FastAPI
     async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as ac:
         yield ac
+    # clean up after test runs
     app.dependency_overrides.clear()
 
 async def upload(
