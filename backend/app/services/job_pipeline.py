@@ -4,13 +4,15 @@ from time import monotonic
 from app.core.exceptions import LLMError
 from app.llm.base import LLMClient
 from app.llm.prompts import get_system_prompt, get_user_prompt
-from app.models.events  import ErrorEvent, JobDone, JobStarted, LLMResponse
+from app.models.events  import ErrorEvent, JobDone, JobStarted, LLMToken, ChunkStarted, ChunkDone, ChunkError
 from app.services.job import Job
+from app.services.chunker import Chunk, chunk_document
 
 logger = logging.getLogger(__name__)
 
 async def run_job_pipeline(job: Job, llm: LLMClient) -> None: 
     try:
+        chunks = chunk_document(job.content, job.filename, job.language)
         await job.publish(
             JobStarted(
                 job_id=job.id,
@@ -19,7 +21,13 @@ async def run_job_pipeline(job: Job, llm: LLMClient) -> None:
             )
         )
 
-        await stream_batch(job, llm)
+        for chunk in chunks:
+            await job.publish(ChunkStarted(chunk_index=chunk.index, start_line=chunk.start_line, end_line=chunk.end_line))
+            try:
+                await stream_batch(job, llm, chunk)
+                await job.publish(ChunkDone(chunk_index=chunk.index))
+            except LLMError as e:
+                await job.publish(ChunkError(chunk_index=chunk.index, message=str(e)))
 
         await job.publish(JobDone())
         await job.finish('completed')
@@ -33,21 +41,21 @@ async def run_job_pipeline(job: Job, llm: LLMClient) -> None:
         await job.publish(ErrorEvent(code='internal_error', message='Analysis failed unexpectedly.'))
         await job.finish('failed')
 
-async def stream_batch(job: Job, llm: LLMClient) -> None:
+async def stream_batch(job: Job, llm: LLMClient, chunk: Chunk) -> None:
     pending, last_flush = [], monotonic()
 
     system_prompt = get_system_prompt()
-    user_prompt = get_user_prompt(job.filename, job.language, job.content)
+    user_prompt = get_user_prompt(job, chunk)
     
     async for piece in llm.stream(system_prompt, user_prompt):
         pending.append(piece)
 
         # 50ms have passed
         if monotonic() - last_flush >= 0.05:
-            await job.publish(LLMResponse(section='review', text="".join(pending)))
+            await job.publish(LLMToken(section='review', text="".join(pending)))
             pending.clear()
             last_flush = monotonic()
 
     if pending:
-        await job.publish(LLMResponse(section='review', text="".join(pending)))
+        await job.publish(LLMToken(section='review', text="".join(pending)))
         

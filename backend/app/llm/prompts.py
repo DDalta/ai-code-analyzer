@@ -1,3 +1,6 @@
+from app.services.job import Job
+from app.services.chunker import Chunk
+
 REVIEW_SYSTEM = '''You are a senior engineer doing a code review.
 You will receive one source file, with line numbers added on the left.
 
@@ -19,10 +22,11 @@ def add_line_numbers(text: str, start_line: int = 1) -> str:
         f'{n:>4} | {line}' for n, line in enumerate(text.splitlines(), start=start_line)
     )
 
-def get_user_prompt(filename: str, language: str, code: str, start_line: int = 1) -> str:
+def get_user_prompt(job: Job, chunk: Chunk) -> str:
     return (
-        f'File: {filename}\n'
-        f'Language: {language}\n\n'
-        f'<code>\n{add_line_numbers(code, start_line)}\n</code>'
+        f'File: {job.filename}\n'
+        f'Language: {job.language}\n'
+        f'Chunk Index: {chunk.index}\n\n'
+        f'<code>\n{add_line_numbers(chunk.text, chunk.start_line)}\n</code>'
     )
 
