@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useReducer, useRef } from "react"
 import { uploadFile } from "../api/client";
 
-const EVENT_TYPES = ["start_upload", "upload_success", "job_created", "job_started", "llm_response", "job_done", "cancelled", "job_error"]
+const EVENT_TYPES = ["start_upload", "upload_success", "job_created", "job_started", "chunk_started", "llm_token", "job_done", "cancelled", "job_error"]
 const TERMINAL = ["job_done", "cancelled", "job_error", "error"]
 
 const initialState = {
-    event: "idle",
+    status: "idle",
     jobId: null,
     fileName: null,
+    totalChunks: 0,
+    completedChunks: 0,
     language: null,
     summary: "",
     error: null,
@@ -20,21 +22,25 @@ function eventReducer(state, action) {
         case "reset":
             return initialState;
         case "start_upload":
-            return { ...initialState, event: "start_upload" };
+            return { ...initialState, status: "uploading..." };
         case "upload_success":
-            return { ...state, event: "upload_success" };
-        case "job_created":
-            return { ...state, event: "job_created", jobId: action.jobId };
+            return { ...state, status: "upload_success" };
+        case "job_created": // TODO: figure out what to display when job is created
+            return { ...state, status: "job_created", jobId: action.job_id };
         case "job_started":
-            return { ...state, event: "job_started", fileName: action.filename, language: action.language };
-        case "llm_response":
-            return { ...state, event: "llm_response", summary: state.summary + (action.text || "") };
+            return { ...state, status: "job_started", fileName: action.filename, language: action.language, totalChunks: action.total_chunks};
+        case "chunk_started":
+            return { ...state, status: "chunk_started", chunk}
+        case "llm_token":
+            return { ...state, status: "llm_token", summary: state.summary + (action.text || "") };
         case "job_done":
-            return { ...state, event: "job_done" };
+            return { ...state, status: "done" };
+        case "cancelled":
+            return { ...state, status: "cancelled"}
         case "job_error":
-            return { ...state, event: "job_error", error: action.message, errorCode: action.code };
+            return { ...state, status: "error", error: action.message, errorCode: action.code };
         case "error":   
-            return { ...state, event: "error", error: action.message }
+            return { ...state, status: "error", error: action.message }
         default:
             return state;
     }

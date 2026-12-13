@@ -17,7 +17,8 @@ async def run_job_pipeline(job: Job, llm: LLMClient) -> None:
             JobStarted(
                 job_id=job.id,
                 filename=job.filename,
-                language=job.language
+                language=job.language,
+                total_chunks=len(chunks)
             )
         )
 

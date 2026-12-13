@@ -16,6 +16,7 @@ class JobStarted(BaseModel):
     job_id: str
     filename: str
     language: str
+    total_chunks: int
 
 class ChunkStarted(BaseModel):
     '''Before a chunk is sent to the LLM'''
@@ -26,7 +27,7 @@ class ChunkStarted(BaseModel):
 
 class LLMToken(BaseModel):
     '''A piece of the LLM response.'''
-    type: Literal['llm_response'] = 'llm_response'
+    type: Literal['llm_token'] = 'llm_token'
     section: str = 'review'
     text: str
     chunk_index: int
@@ -36,7 +37,6 @@ class ChunkError(BaseModel):
     type: Literal['chunk_error'] = 'chunk_error'
     chunk_index: int
     message: str
-
 
 class ChunkDone(BaseModel):
     '''Chunk analysis finished'''
@@ -49,7 +49,6 @@ class JobDone(BaseModel):
 class Cancelled(BaseModel):
     '''User cancels the analysis'''
     type: Literal['cancelled'] = 'cancelled'
-
 
 class ErrorEvent(BaseModel):
     '''Error event to show the front end'''
