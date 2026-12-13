@@ -3,7 +3,7 @@ import pytest
 import random
 from unittest import mock
 
-from app.services.chunker import normalize
+from app.services.chunker import normalize, ChunkingError
 
 # FIXTURES
 @pytest.fixture(scope="session")
@@ -13,17 +13,18 @@ def session_env():
         yield
 
 # HELPERS
-def fab_document(n_lines: int, seed: int = 42) -> tuple[str, list[str]]:
-    random.seed(seed)
-    return normalize("".join([f"{'x' * random.randint(1, 9)}\n" for _ in range(n_lines)]))
+def fab_document(n_lines: int, width:int=9) -> tuple[str, list[str]]:
+    return normalize("".join([f"{'x' * width}\n" for _ in range(n_lines)]))
 
-def fab_document_py(n_funcs: int, seed: int = 42) -> tuple[str, list[str]]:
-    random.seed(seed)
+def fab_document_py(n_funcs: int, width:int=9) -> tuple[str, list[str]]:
     func_total = 1
     out = ""
     for _ in range(n_funcs):
-        func_cont = "".join([f"    {'y'*random.randint(1, 9)}\n" for _ in range(random.randint(1, 5))])
+        func_cont = "".join([f"    {'y'*width}\n" for _ in range(width)])
         func_def = f"def {'x' * func_total}():\n    '''\n{func_cont}    '''\n    pass\n"
         out += func_def
         func_total += 1
     return normalize(out)
+
+def bad_chunker(text, language):
+    raise ChunkingError

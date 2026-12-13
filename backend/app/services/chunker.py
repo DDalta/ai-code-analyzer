@@ -31,6 +31,9 @@ class Chunk:
     split: bool = field(default=False) # True if a RangeUnit exceeded the character limit and split as a result.
     id: str = field(default_factory=lambda: f"jobchnk_{uuid4().hex}")
 
+    def __repr__(self):
+        return f"Chunk {self.index}:\n   Lines: {self.start_line}->{self.end_line}\n    {len(self.text)} chars\n    Split: {self.split}"
+
 
 # Segmenters
 def _chunk_chonkie(text: str, language: str) -> list[ChonkieChunk]:
@@ -166,20 +169,20 @@ def build_chunks(ranges: list[RangeUnit], content_lines: list[str], max_size: in
 
     return chunks_out
 
-def run_chunker(text: str, lines: list[str], language: str, max_size: int) -> list[Chunk]:
-    """Attempts Chonkie method. Runs fallback chunker if fails."""
+def run_chunker(text: str, lines: list[str], language: str, max_size: int, chunker=_chunk_chonkie) -> list[Chunk]:
+    """Attempts to run the Chonkie method. Runs fallback chunker if fails."""
     line_offsets = get_line_offsets(text)
 
-    def attempt_chonkie() -> list[ChonkieChunk]:
+    def attempt_chunker() -> list[ChonkieChunk]:
         """Attempts chunking through Chonkie."""
         try:
-            return _chunk_chonkie(text, language)
+            return chunker(text, language)
         except Exception as e:
             logger.warning(f"Chonkie failed: {e}")
             raise ChunkingError(f"Chonkie failed: {e}") from e
 
     try:
-        raw_chunks = attempt_chonkie()
+        raw_chunks = attempt_chunker()
         start_line_offsets = sorted({bisect_right(line_offsets, c.start_index) for c in raw_chunks}) # get the starting line for each chunk
     except Exception as e:
         logger.warning(f"Error occured while attempting Chonkie procedure: {e}. Running fallback chunker...")
