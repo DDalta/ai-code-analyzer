@@ -35,7 +35,7 @@ function eventReducer(state, action) {
         case "chunk_started":
             return { ...state, chunks: { ...state.chunks, [action.chunk_index]: { startLine: action.start_lines, endLine: action.end_line, status: "running", error: null } } };
         case "llm_token":
-            return { ...state, status: "streaming", summary: state.summary + (action.text || "") };
+            return { ...state, status: "streaming", summary: state.summary + action.text };
         case "chunk_done":
             return { ...state, completedChunks: state.completedChunks + 1, chunks: { ...state.chunks, [action.chunk_index]: { ...state.chunks[action.chunk_index], status: "done"} } };
         case "chunk_error":
