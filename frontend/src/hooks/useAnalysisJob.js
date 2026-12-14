@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef } from "react"
-import { uploadFile } from "../api/client";
+import { uploadFile, cancelJob } from "../api/client";
 
-const EVENT_TYPES = ["start_upload", "upload_success", "job_created", "job_started", "chunk_started", "llm_token", "chunk_done", "chunk_error", "job_done", "cancelled", "job_error"]
+const EVENT_TYPES = ["start_upload", "upload_success", "job_created", "job_started",
+        "chunk_started", "llm_token", "chunk_done", "chunk_error", "job_done",
+        "cancel_requested", "cancelled", "cancel_failed", "job_error"]
 const TERMINAL = ["job_done", "cancelled", "job_error", "error"]
 
 const initialState = {
@@ -31,21 +33,25 @@ function eventReducer(state, action) {
         case "job_started":
             return { ...state, status: "waiting", fileName: action.filename, language: action.language, totalChunks: action.total_chunks };
         case "chunk_started":
-            return { ...state, chunks: { ...state.chunks, [action.chunk_index]: { startLine: action.start_lines, endLine: action.end_line, status: "running", error: null } } }
+            return { ...state, chunks: { ...state.chunks, [action.chunk_index]: { startLine: action.start_lines, endLine: action.end_line, status: "running", error: null } } };
         case "llm_token":
             return { ...state, status: "streaming", summary: state.summary + (action.text || "") };
         case "chunk_done":
-            return { ...state, completedChunks: state.completedChunks + 1, chunks: { ...state.chunks, [action.chunk_index]: { ...state.chunks[action.chunk_index], status: "done"} } }
+            return { ...state, completedChunks: state.completedChunks + 1, chunks: { ...state.chunks, [action.chunk_index]: { ...state.chunks[action.chunk_index], status: "done"} } };
         case "chunk_error":
-            return { ...state, chunks: { ...state.chunks, [action.chunk_index]: { ...state.chunks[action.chunk_index], status: "error", error: action.message } } }
+            return { ...state, chunks: { ...state.chunks, [action.chunk_index]: { ...state.chunks[action.chunk_index], status: "error", error: action.message } } };
         case "job_done":
             return { ...state, status: "done" };
+        case "cancel_requested":
+            return state.status === "streaming" ? { ...state, status: "cancel_requested" } : state;
+        case "cancel_failed":
+            return state.status === "cancel_requested" ? { ...state, status: "streaming" } : state;
         case "cancelled":
-            return { ...state, status: "cancelled" }
+            return { ...state, status: "cancelled" };
         case "job_error":
             return { ...state, status: "error", error: action.message, errorCode: action.code };
-        case "error":   
-            return { ...state, status: "error", error: action.message }
+        case "error":
+            return { ...state, status: "error", error: action.message };
         default:
             return state;
     }
@@ -94,14 +100,24 @@ export function useAnalysisJob() {
         }
     }, [cleanupStream]);
 
-    const resetAnalysis = useCallback(() => {
-        cleanupStream();
-        dispatch({ type: "reset" });
-    }, [cleanupStream])
+    // const resetAnalysis = useCallback(() => {
+    //     cleanupStream();
+    //     dispatch({ type: "reset" });
+    // }, [cleanupStream])
+
+    const cancelAnalysis = useCallback(async () => {
+        dispatch({ type: "cancel_requested" });
+        try {
+            await cancelJob(state.jobId);
+            cleanupStream();
+        } catch {
+            dispatch({ type: "cancel_failed" });
+        }
+    });
 
     return {
         state,
         startAnalysis,
-        resetAnalysis
+        cancelAnalysis
     }
 }

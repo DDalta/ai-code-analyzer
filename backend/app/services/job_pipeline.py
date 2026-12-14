@@ -1,10 +1,11 @@
 import logging
 from time import monotonic
+from asyncio import CancelledError
 
 from app.core.exceptions import LLMError
 from app.llm.base import LLMClient
 from app.llm.prompts import get_system_prompt, get_user_prompt
-from app.models.events  import ErrorEvent, JobDone, JobStarted, LLMToken, ChunkStarted, ChunkDone, ChunkError
+from app.models.events  import ErrorEvent, JobDone, JobStarted, LLMToken, ChunkStarted, ChunkDone, ChunkError, JobCancelled
 from app.services.job import Job
 from app.services.chunker import Chunk, chunk_document
 
@@ -33,6 +34,11 @@ async def run_job_pipeline(job: Job, llm: LLMClient) -> None:
         await job.publish(JobDone())
         await job.finish('completed')
 
+    except CancelledError:
+        logger.warning('Job %s was cancelled.', job.id)
+        await job.publish(JobCancelled())
+        await job.finish('cancelled')
+        raise
     except LLMError as e:
         logger.warning('LLM call failed for job %s: %s', job.id, e)
         await job.publish(ErrorEvent(code='llm_error', message='The AI request failed.'))

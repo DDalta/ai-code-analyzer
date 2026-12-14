@@ -46,9 +46,9 @@ class ChunkDone(BaseModel):
 class JobDone(BaseModel):
     type: Literal['job_done'] = 'job_done'
 
-class Cancelled(BaseModel):
+class JobCancelled(BaseModel):
     '''User cancels the analysis'''
-    type: Literal['cancelled'] = 'cancelled'
+    type: Literal['job_cancelled'] = 'job_cancelled'
 
 class ErrorEvent(BaseModel):
     '''Error event to show the front end'''

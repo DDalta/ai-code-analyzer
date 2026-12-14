@@ -3,7 +3,7 @@ import uuid
 
 from pydantic import BaseModel
 
-TERMINAL_STATUSES = {'completed', 'failed'}
+TERMINAL_STATUSES = {'completed', 'failed', 'cancelled'}
 
 class Job:
     def __init__(self, filename: str, content: str, language: str):

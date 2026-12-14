@@ -19,12 +19,7 @@ export async function uploadFile(file) {
     }
 }
 
-// export function createEventStream(jobId, eventHandlers) {
-//     const eventSource = new EventSource(`/api/jobs/${jobId}/stream`);
-
-//     Object.entries(eventHandlers).forEach(([eventName, handler]) => {
-//         eventSource.addEventListener(eventName, handler);
-//     });
-
-//     return eventSource
-// }
+export async function cancelJob(jobId) {
+    const response = await axios.post(`/api/jobs/${jobId}/cancel`);
+    return response.data;
+}

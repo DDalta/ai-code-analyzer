@@ -4,7 +4,7 @@ import { useAnalysisJob } from './hooks/useAnalysisJob';
 
 function App() {
 
-  const { state, startAnalysis, resetAnalysis } = useAnalysisJob();
+  const { state, startAnalysis, cancelAnalysis } = useAnalysisJob();
   const { status, fileName, language, summary, error } = state;
   
   return (
@@ -25,6 +25,8 @@ function App() {
                 {status === "start_upload" && "Uploading file to server..."}
                 {status === "waiting" && "Waiting for stream..."}
                 {status === "streaming" && "Receiving streamed analysis..."}
+                {status === "cancel_requested" && "Cancelling..."}
+                {status === "cancelled" && "Analysis cancelled!"}
                 {status === "done" && "Analysis complete!"}
                 {status === "error" && `Error: ${error}`}
                 {status === "job_error" && `Error: ${error}`}
@@ -33,8 +35,8 @@ function App() {
         )}
         <AnalysisViewer content={summary} status={status}/>
         {
-          status !== "idle" && (
-            <button onClick={resetAnalysis}> RESET </button>
+          status === "streaming" && (
+            <button onClick={cancelAnalysis}> RESET </button>
           )
         }
     </>

@@ -10,7 +10,7 @@ from app.utils.processing.language import detect_language
 from app.utils.processing.validation import validate_upload
 from app.utils.processing.format import format_sse
 from app.services.job_manager import job_manager
-from app.models.events import JobCreated
+from app.models.events import JobCreated, JobCancelled
 
 router = APIRouter()
 
@@ -53,6 +53,7 @@ async def stream_events(
     async for event_id, event in job.subscribe(start):
         yield format_sse(event_id, event)
 
-@router.delete('jobs/{job_id}')
+@router.post('jobs/{job_id}/cancel')
 async def cancel_job(job_id: str):
     job_manager.cancel(job_id)
+    return {'job_id': job_id, 'status': 'cancelling'}
