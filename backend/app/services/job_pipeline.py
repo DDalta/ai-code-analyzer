@@ -8,7 +8,7 @@ from app.models.events  import ErrorEvent, JobDone, JobStarted, LLMToken, ChunkS
 from app.services.job import Job
 from app.services.chunker import Chunk, chunk_document
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(__name__) # auto maps log msgs to this module to trace back to.
 
 async def run_job_pipeline(job: Job, llm: LLMClient) -> None: 
     try:
@@ -53,10 +53,10 @@ async def stream_batch(job: Job, llm: LLMClient, chunk: Chunk) -> None:
 
         # 50ms have passed
         if monotonic() - last_flush >= 0.05:
-            await job.publish(LLMToken(section='review', text="".join(pending)))
+            await job.publish(LLMToken(section='review', text="".join(pending), chunk_index=chunk.index))
             pending.clear()
             last_flush = monotonic()
 
     if pending:
-        await job.publish(LLMToken(section='review', text="".join(pending)))
+        await job.publish(LLMToken(section='review', text="".join(pending), chunk_index=chunk.index))
         

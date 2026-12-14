@@ -20,6 +20,9 @@ class JobManager:
             raise JobNotFound(f'Job {job_id} does not exist or has expired.')
         return job
 
+    def cancel(self, job_id: str) -> bool:
+        pass
+
     def start(self, job: Job, llm: LLMClient) -> None:
         job.task = asyncio.create_task(run_job_pipeline(job, llm))
 

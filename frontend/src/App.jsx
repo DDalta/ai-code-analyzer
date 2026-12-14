@@ -5,34 +5,35 @@ import { useAnalysisJob } from './hooks/useAnalysisJob';
 function App() {
 
   const { state, startAnalysis, resetAnalysis } = useAnalysisJob();
-  const { event, fileName, language, summary, error } = state;
+  const { status, fileName, language, summary, error } = state;
   
   return (
     <>
       <h1>AI CODE ANALYZER</h1>
       {
-        event === "idle" && (
+        status === "idle" && (
           <UploadFile startAnalysis={startAnalysis}/>
         )
       }
 
       {
-          event !== "idle" && (
+          status !== "idle" && (
             <div>
               <p> <strong>FILE:</strong> {fileName} </p>
               <p> <strong>LANGUAGE:</strong> {language} </p>
               <p>
-                {event === "start_upload" && "Uploading file to server..."}
-                {event === "llm_response" && "Receiving streamed analysis..."}
-                {event === "job_done" && "Analysis complete successfully!"}
-                {event === "error" && `Error: ${error}`}
-                {event === "job_error" && `Error: ${error}`}
+                {status === "start_upload" && "Uploading file to server..."}
+                {status === "waiting" && "Waiting for stream..."}
+                {status === "streaming" && "Receiving streamed analysis..."}
+                {status === "done" && "Analysis complete!"}
+                {status === "error" && `Error: ${error}`}
+                {status === "job_error" && `Error: ${error}`}
               </p>
             </div>
         )}
-        <AnalysisViewer content={summary} event={event}/>
+        <AnalysisViewer content={summary} status={status}/>
         {
-          event !== "idle" && (
+          status !== "idle" && (
             <button onClick={resetAnalysis}> RESET </button>
           )
         }

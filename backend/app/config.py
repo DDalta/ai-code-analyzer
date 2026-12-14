@@ -1,7 +1,10 @@
+import logging
 from pathlib import Path
 from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import SecretStr, BaseModel, Field
+
+logger = logging.getLogger("uvicorn.error")
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -14,8 +17,8 @@ class LLMSettings(BaseModel):
     system_prompt: str | None = None
 
 class ChunkingSettings(BaseModel):
-    max_chunk_chars: int = Field(default=12_000)
-    min_chunk_chars: int = Field(default=50)
+    max_chars: int = Field(default=12_000)
+    min_chars: int = Field(default=50)
     max_chunks_per_job: int = Field(default=24)
 
 class Settings(BaseSettings):
@@ -36,5 +39,10 @@ class Settings(BaseSettings):
     llm: LLMSettings = Field(default_factory=LLMSettings)
     chunking: ChunkingSettings = Field(default_factory=ChunkingSettings)
 
+    def log_config(self) -> None:
+        config = self.model_dump(mode="json")
+        for key, value in config.items():
+            source = ".env" if key in self.model_fields_set else "default"
+            logger.info(f"Config | {key} => {value} ({source})")
 
 settings = Settings()

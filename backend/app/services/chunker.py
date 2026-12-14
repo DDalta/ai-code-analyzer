@@ -40,8 +40,8 @@ def _chunk_chonkie(text: str, language: str) -> list[ChonkieChunk]:
     chunker = CodeChunker(
         language=language,
         tokenizer = "character",
-        chunk_size = settings.chunking.max_chunk_chars,
-        min_characters_per_chunk=settings.chunking.min_chunk_chars
+        chunk_size = settings.chunking.max_chars,
+        min_characters_per_chunk=settings.chunking.min_chars
     )
     raw_chunks = chunker.chunk(text)
 
@@ -198,7 +198,7 @@ def chunk_document(text: str, filename: str, language: str) -> list[Chunk]:
         raise ValueError("File is empty.")
 
     try:
-        chunks = run_chunker(content, content_lines, language, settings.max_chunk_chars)
+        chunks = run_chunker(content, content_lines, language, settings.chunking.max_chars)
         return chunks
     except Exception as e:
         logger.exception(f"Unexpected error while chunking file: {filename}: {e}")

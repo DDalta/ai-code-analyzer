@@ -4,8 +4,8 @@ import remarkGfm from 'remark-gfm'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { dracula } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
-export default function AnalysisViewer({content, event}) {
-  if (!content && event === "idle") return null;
+export default function AnalysisViewer({content, status}) {
+  if (!content && status === "idle") return null;
   
   const analysisComponents = {
     code: ({className, children, ...props}) => {
@@ -41,7 +41,7 @@ export default function AnalysisViewer({content, event}) {
         >
           {content || "Waiting for analysis report..."} 
         </ReactMarkdown>
-        {event === 'llm_response' && (
+        {status === 'streaming' && (
           <p>Generating analysis...</p>
         )}
       </div>

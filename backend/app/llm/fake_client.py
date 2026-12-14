@@ -17,6 +17,7 @@ This is a canned response from the fake client. It shows that your upload made i
 - **[severity: high]** Example finding three: user input is used without validation.
 
 Switch LLM_PROVIDER to a real provider to get a real review.
+
 '''
 
 class FakeClient(LLMClient):
