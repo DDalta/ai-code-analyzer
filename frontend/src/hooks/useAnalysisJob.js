@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useReducer, useRef } from "react"
 import { uploadFile } from "../api/client";
 
-const EVENT_TYPES = ["start_upload", "upload_success", "job_created", "job_started", "chunk_started", "llm_token", "job_done", "cancelled", "job_error"]
+const EVENT_TYPES = ["start_upload", "upload_success", "job_created", "job_started", "chunk_started", "llm_token", "chunk_done", "chunk_error", "job_done", "cancelled", "job_error"]
 const TERMINAL = ["job_done", "cancelled", "job_error", "error"]
 
 const initialState = {
     status: "idle",
     jobId: null,
     fileName: null,
-    totalChunks: 0,
-    completedChunks: 0,
     language: null,
     summary: "",
+    chunks: {},
+    totalChunks: 0,
+    completedChunks: 0,
     error: null,
     errorCode: null
 }
@@ -25,18 +26,22 @@ function eventReducer(state, action) {
             return { ...initialState, status: "uploading..." };
         case "upload_success":
             return { ...state, status: "upload_success" };
-        case "job_created": // TODO: figure out what to display when job is created
+        case "job_created":
             return { ...state, status: "job_created", jobId: action.job_id };
         case "job_started":
-            return { ...state, status: "job_started", fileName: action.filename, language: action.language, totalChunks: action.total_chunks};
+            return { ...state, status: "waiting", fileName: action.filename, language: action.language, totalChunks: action.total_chunks };
         case "chunk_started":
-            return { ...state, status: "chunk_started", chunk}
+            return { ...state, chunks: { ...state.chunks, [action.chunk_index]: { startLine: action.start_lines, endLine: action.end_line, status: "running", error: null } } }
         case "llm_token":
-            return { ...state, status: "llm_token", summary: state.summary + (action.text || "") };
+            return { ...state, status: "streaming", summary: state.summary + (action.text || "") };
+        case "chunk_done":
+            return { ...state, completedChunks: state.completedChunks + 1, chunks: { ...state.chunks, [action.chunk_index]: { ...state.chunks[action.chunk_index], status: "done"} } }
+        case "chunk_error":
+            return { ...state, chunks: { ...state.chunks, [action.chunk_index]: { ...state.chunks[action.chunk_index], status: "error", error: action.message } } }
         case "job_done":
             return { ...state, status: "done" };
         case "cancelled":
-            return { ...state, status: "cancelled"}
+            return { ...state, status: "cancelled" }
         case "job_error":
             return { ...state, status: "error", error: action.message, errorCode: action.code };
         case "error":   
