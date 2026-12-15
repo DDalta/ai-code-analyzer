@@ -1,21 +1,21 @@
 
 const FILE_TYPES = [
-  { label: "PYTHON", style: "bg-red-100 text-red-800 border-red-200" },
-  { label: "RUST" },
-  { label: "C/C++" },
-  { label: "C#" },
-  { label: "JAVA" },
-  { label: "PHP" },
-  { label: "MARKDOWN" },
-  { label: "JAVASCRIPT" },
-  { label: "TYPESCRIPT" },
-  { label: "HTML/CSS" },
-  { label: "YAML/YML" },
-  { label: "JSON" },
-  { label: "RUBY" },
-  { label: "GO" },
-  { label: "SQL" },
-  { label: "BASH" },
+  { label: "PYTHON", style: "background-color: var(--box-red-bg) text-red-800" },
+  { label: "RUST", style: "bg-blue-100 text-blue-800" },
+  { label: "C/C++", style: "bg-yellow-100 text-yellow-800" },
+  { label: "C#", style: "bg-green-100 text-green-800" },
+  { label: "JAVA", style: "bg-red-100 text-red-800" },
+  { label: "PHP", style: "bg-red-100 text-red-800" },
+  { label: "MARKDOWN", style: "bg-red-100 text-red-800" },
+  { label: "JAVASCRIPT", style: "bg-red-100 text-red-800" },
+  { label: "TYPESCRIPT", style: "bg-red-100 text-red-800" },
+  { label: "HTML/CSS", style: "bg-red-100 text-red-800" },
+  { label: "YAML/YML", style: "bg-red-100 text-red-800" },
+  { label: "JSON", style: "bg-red-100 text-red-800" },
+  { label: "RUBY", style: "bg-red-100 text-red-800" },
+  { label: "GO", style: "bg-red-100 text-red-800" },
+  { label: "SQL", style: "bg-red-100 text-red-800" },
+  { label: "BASH", style: "bg-red-100 text-red-800" },
 ]
 
 const UploadFile = ({startAnalysis}) => {
@@ -29,6 +29,7 @@ const UploadFile = ({startAnalysis}) => {
 
   return (
     <>
+        <div className="mt-5"></div>
         <h2>UPLOAD FILE</h2>
         <div className="mx-auto mt-2">
           <label className="cursor-pointer">

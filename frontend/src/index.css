@@ -1,11 +1,32 @@
 @import url("https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Lexend:wght@100..900&display=swap");
 @import "tailwindcss";
 
+@theme {
+    /* Box Colors */
+  --box-red-bg: #ffe2e2;
+  --box-blue-bg: #dbeafe;
+  --box-green-bg: #dcfce7;
+  --box-emerald-bg: #d0fae5;
+  --box-yellow-bg: #fef9c2;
+  --box-orange-bg: #ffedd4;
+  --box-purple-bg: #f3e8ff;
+  --box-pink-bg: #fce7f3;
+
+  --box-red-text: #9f0712;
+  --box-blue-text: #193cb8;
+  --box-green-text: #016630;
+  --box-emerald-text: #006045;
+  --box-yellow-text: #894b00;
+  --box-orange-text: #9f2d00;
+  --box-purple-text: #6e11b0;
+  --box-pink-text: #a3004c;
+}
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
+  --text: #2e3a30;
+  --text-h: #1d271e;
+  --bg: #eeede6;
+  --border: #c7c7c7;
   --code-bg: #f4f3ec;
   --accent: #aa3bff;
   --accent-bg: rgba(170, 59, 255, 0.1);
@@ -18,9 +39,9 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
   --lexend: "Lexend", sans-serif;
-
+  
   font: 18px/145% var(--lexend);
-  letter-spacing: 0.18px;
+  letter-spacing: 0.1rem;
   color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
@@ -36,7 +57,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
+    --text: #828ea1;
     --text-h: #f3f4f6;
     --bg: #16171d;
     --border: #2e303a;
@@ -46,6 +67,7 @@
     --accent-border: rgba(192, 132, 252, 0.5);
     --shadow:
       rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    font-variation-settings: "GRAD" -50;
   }
 }
 
@@ -68,7 +90,7 @@ body {
 h1,
 h2 {
   font-family: var(--heading);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-h);
 }
 
@@ -82,7 +104,7 @@ h1 {
   }
 }
 h2 {
-  font-size: 32px;
+  font-size: 30px;
   line-height: 118%;
   letter-spacing: 0.12rem;
   margin: 0 0 8px;
