@@ -1,6 +1,7 @@
 import UploadFile from '@components/UploadFile'
 import AnalysisViewer from '@components/AnalysisViewer';
 import { useAnalysisJob } from './hooks/useAnalysisJob';
+import BottomMenu from '@components/BottomMenu';
 
 function App() {
 
@@ -39,6 +40,7 @@ function App() {
             <button onClick={cancelAnalysis}> RESET </button>
           )
         }
+        <BottomMenu/>
     </>
   )
 }

@@ -40,8 +40,7 @@ def _chunk_chonkie(text: str, language: str) -> list[ChonkieChunk]:
     chunker = CodeChunker(
         language=language,
         tokenizer = "character",
-        chunk_size = settings.chunking.max_chars,
-        min_characters_per_chunk=settings.chunking.min_chars
+        chunk_size = settings.chunking.max_chars
     )
     raw_chunks = chunker.chunk(text)
 

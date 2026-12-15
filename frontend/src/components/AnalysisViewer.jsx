@@ -33,7 +33,7 @@ export default function AnalysisViewer({content, status}) {
   return (
     <>
       <h3>Analysis Report</h3>
-      <div>
+      <div className="overflow-y-auto">
         {/* https://strapi.io/blog/react-markdown-complete-guide-security-styling#adding-syntax-highlighting-to-code-blocks */}
         <ReactMarkdown 
           remarkPlugins={[remarkGfm]}
