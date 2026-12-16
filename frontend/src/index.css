@@ -1,27 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Lexend:wght@100..900&display=swap");
 @import "tailwindcss";
 
-@theme {
-    /* Box Colors */
-  --box-red-bg: #ffe2e2;
-  --box-blue-bg: #dbeafe;
-  --box-green-bg: #dcfce7;
-  --box-emerald-bg: #d0fae5;
-  --box-yellow-bg: #fef9c2;
-  --box-orange-bg: #ffedd4;
-  --box-purple-bg: #f3e8ff;
-  --box-pink-bg: #fce7f3;
-
-  --box-red-text: #9f0712;
-  --box-blue-text: #193cb8;
-  --box-green-text: #016630;
-  --box-emerald-text: #006045;
-  --box-yellow-text: #894b00;
-  --box-orange-text: #9f2d00;
-  --box-purple-text: #6e11b0;
-  --box-pink-text: #a3004c;
-}
-
 :root {
   --text: #2e3a30;
   --text-h: #1d271e;
@@ -76,7 +55,7 @@ body {
 }
 
 #root {
-  width: 1126px;
+  width: 70%;
   max-width: 100%;
   margin: 0 auto;
   text-align: center;

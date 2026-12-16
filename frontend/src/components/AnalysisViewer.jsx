@@ -9,7 +9,7 @@ export default function AnalysisViewer({content, status}) {
   
   const analysisComponents = {
     code: ({className, children, ...props}) => {
-      const match = /language-(\w+)/.exec(className || "");
+      const match = /language-(\w+)/.exec(className || ""); // use regular expressions to find the language in className
       if (!match) {
         return <code className={className} {...props}>
           {children}
@@ -22,12 +22,14 @@ export default function AnalysisViewer({content, status}) {
           language={match[1]}
           showInlineLineNumbers
           wrapLongLines
+      
           {...props}
         >
+          {/* remove trailing \n at the end of code blocks */}
           {String(children).replace(/\n$/, '')}
         </SyntaxHighlighter>
-      ) 
-    }
+      )
+    },
   }
 
   return (
