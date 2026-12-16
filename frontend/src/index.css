@@ -1,6 +1,10 @@
 @import url("https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Lexend:wght@100..900&display=swap");
 @import "tailwindcss";
 
+@theme {
+  --color-bg: var(--bg);
+}
+
 :root {
   --text: #2e3a30;
   --text-h: #1d271e;
@@ -55,7 +59,7 @@ body {
 }
 
 #root {
-  width: 70%;
+  width: 55%;
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
