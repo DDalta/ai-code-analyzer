@@ -2,7 +2,6 @@ import UploadFile from '@components/UploadFile'
 import AnalysisViewer from '@components/AnalysisViewer';
 import { useAnalysisJob } from './hooks/useAnalysisJob';
 import BottomMenu from '@components/BottomMenu';
-import { useEffect, useState } from 'react';
 
 function App() {
 
@@ -19,21 +18,11 @@ function App() {
         (<UploadFile startAnalysis={startAnalysis}/>)
         :
         (
-          <div className="flex flex-col flex-1">
+          <div className="flex flex-col flex-1 border-black">
             <div className="flex-1">
-              <h2>
-                { status === "start_upload" && "Uploading file to server..." }
-                { status === "waiting" && "Waiting for stream..." }
-                { status === "streaming" && "Receiving streamed analysis..." }
-                { status === "cancel_requested" && "Cancelling..." }
-                {status === "cancelled" && "Analysis cancelled!" }
-                { status === "done" && "Analysis complete!" }
-                { status === "error" && `Error: ${error}` }
-                { status === "job_error" && `Error: ${error}` }
-              </h2>
               <AnalysisViewer content={summary} status={status}/>
             </div>
-            <BottomMenu file={fileName} language={language}/>
+            <BottomMenu status={status} file={fileName} language={language}/>
           </div>
         )
       }

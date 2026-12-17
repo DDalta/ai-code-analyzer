@@ -1,3 +1,4 @@
+import FileDropZone from "@components/FileDropZone";
 
 // TODO: refactor this to avoid repetition
 const FILE_TYPES = [
@@ -19,34 +20,13 @@ const FILE_TYPES = [
   { label: "BASH", style: "bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-800 dark:text-fuchsia-50 dark:border-fuchsia-500" },
 ]
 
-const UploadFile = ({startAnalysis}) => {
-
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      startAnalysis(file);
-    }
-  }
+export default function UploadFile({ startAnalysis }) {
 
   return (
     <>
         <div className="mt-5"></div>
         <h2>UPLOAD FILE</h2>
-        <div className="mx-auto mt-2">
-          <label className="cursor-pointer">
-            <div className="w-64 aspect-square flex flex-col justify-center text-center border-2 border-dashed">
-              <p>CLICK</p>
-              <p>OR</p>
-              <p>DRAG & DROP</p>
-            </div>
-            <input
-              className="hidden"
-              type="file"
-              accept=".py,.json,.js,.jsx,.ts,.tsx,.java,.go,.rs,.c,.h,.cpp,.cs,.rb,.php,.sh,.sql,.html,.css,.yaml,.yml,.md"
-              onChange={handleFileUpload}
-            />
-          </label>
-        </div>
+        <FileDropZone fileSubmit={ startAnalysis }/>
         {/* supported file format list */}
         <div className="mt-10">
           <h2>SUPPORTED FILES</h2>
@@ -61,7 +41,5 @@ const UploadFile = ({startAnalysis}) => {
           </div>
         </div>
     </>
-  )
+  );
 }
-
-export default UploadFile
