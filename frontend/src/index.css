@@ -3,6 +3,7 @@
 
 @theme {
   --color-bg: var(--bg);
+  --color-code-bg: var(--code-bg);
 }
 
 :root {
@@ -10,7 +11,7 @@
   --text-h: #1d271e;
   --bg: #eeede6;
   --border: #c7c7c7;
-  --code-bg: #f4f3ec;
+  --code-bg: #e9e7de;
   --accent: #aa3bff;
   --accent-bg: rgba(170, 59, 255, 0.1);
   --accent-border: rgba(170, 59, 255, 0.5);
@@ -22,7 +23,10 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
   --lexend: "Lexend", sans-serif;
-  
+
+  --base-width: 60%;
+  --code-width: 80%;
+
   font: 18px/145% var(--lexend);
   letter-spacing: 0.1rem;
   color-scheme: light dark;
@@ -59,7 +63,7 @@ body {
 }
 
 #root {
-  width: 55%;
+  width: var(--base-width);
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
@@ -76,7 +80,6 @@ h2 {
   font-weight: 600;
   color: var(--text-h);
 }
-
 h1 {
   font-size: 56px;
   letter-spacing: 0.1rem;
@@ -113,3 +116,8 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* button,
+.menuButton {
+  
+} */

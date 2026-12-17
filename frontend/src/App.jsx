@@ -18,11 +18,11 @@ function App() {
         (<UploadFile startAnalysis={startAnalysis}/>)
         :
         (
-          <div className="flex flex-col flex-1 border-black">
-            <div className="flex-1">
+          <div className="flex flex-col flex-1 w-(--code-width) mx-auto">
+            <div className="flex-1 flex flex-col">
               <AnalysisViewer content={summary} status={status}/>
             </div>
-            <BottomMenu status={status} file={fileName} language={language}/>
+            <BottomMenu status={status} file={fileName} language={language} error={error}/>
           </div>
         )
       }

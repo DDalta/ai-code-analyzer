@@ -32,10 +32,12 @@ export default function AnalysisViewer({content, status}) {
     },
   }
 
+
+  //dark:bg-gray-900 dark:border-gray-900
   return (
     <>
       <h2>Analysis Report</h2>
-      <div className="bg-gray-900 border-gray-900 rounded-lg border-1 w-8/10 mx-auto">
+      <div className="flex-1 bg-code-bg border-code-bg border rounded-lg px-5 pb-32 pt-2">
         {/* https://strapi.io/blog/react-markdown-complete-guide-security-styling#adding-syntax-highlighting-to-code-blocks */}
         <ReactMarkdown 
           remarkPlugins={[remarkGfm]}
