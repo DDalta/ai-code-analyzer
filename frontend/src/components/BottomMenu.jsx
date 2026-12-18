@@ -29,9 +29,9 @@ export default function BottomMenu({ state, cancelAnalysis }) {
           { status === "start_upload" && "Uploading file to server..." }
           { status === "waiting" && "Waiting for stream..." }
           { status === "streaming" && "Receiving streamed analysis..." }
-          { status === "cancel_requested" && "Cancelling..." }
+          { status === "cancelling" && "Cancelling..." }
           { status === "cancel_failed" && "Failed to cancel."}
-          { status === "cancelled" && "Analysis cancelled!" }
+          { status === "job_cancelled" && "Analysis cancelled!" }
           { status === "done" && "Analysis complete!" }
           { status === "error" && `Error: ${error}` }
           { status === "job_error" && `Error: ${error}` }

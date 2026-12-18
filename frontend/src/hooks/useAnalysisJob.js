@@ -6,17 +6,17 @@ const STATUS = {
     UPLOADING: "uploading",
     WAITING: "waiting",
     STREAMING: "streaming",
-    CANCEL_REQUESTED: "cancel_requested",
+    CANCELLING: "cancelling",
     CANCEL_FAILED: "cancel_failed",
-    CANCELLED: "cancelled",
+    CANCELLED: "job_cancelled",
     DONE: "done",
     ERROR: "error"
 };
 
 const EVENT_TYPES = ["start_upload", "upload_success", "job_created", "job_started",
         "chunk_started", "llm_token", "chunk_done", "chunk_error", "job_done",
-        "cancel_requested", "cancelled", "cancel_failed", "job_error"];
-const TERMINAL = ["job_done", "cancelled", "job_error", "error"];
+        "cancelling", "job_cancelled", "cancel_failed", "job_error"];
+const TERMINAL = ["job_done", "job_cancelled", "job_error", "error"];
 
 const initialState = {
     status: STATUS.IDLE,
@@ -47,19 +47,20 @@ function eventReducer(state, action) {
         case "chunk_started":
             return { ...state, chunks: { ...state.chunks, [action.chunk_index]: { startLine: action.start_lines, endLine: action.end_line, status: "running", error: null } } };
         case "llm_token":
-            return { ...state, status: STATUS.STREAMING, summary: state.summary + action.text };
+            const status = state.status === STATUS.CANCELLING ? state.status : STATUS.STREAMING
+            return { ...state, status: status, summary: state.summary + action.text };
         case "chunk_done":
             return { ...state, completedChunks: state.completedChunks + 1, chunks: { ...state.chunks, [action.chunk_index]: { ...state.chunks[action.chunk_index], status: "done"} } };
         case "chunk_error":
             return { ...state, chunks: { ...state.chunks, [action.chunk_index]: { ...state.chunks[action.chunk_index], status: "error", error: action.message } } };
         case "job_done":
             return { ...state, status: STATUS.DONE };
-        case "cancel_requested":
-            return state.status === STATUS.STREAMING ? { ...state, status: "cancel_requested" } : state;
+        case "cancelling":
+            return { ...state, status: STATUS.CANCELLING };
         case "cancel_failed":
-            return state.status === "cancel_requested" ? { ...state, status: "cancel_failed" } : state;
-        case "cancelled":
-            return { ...state, status: "cancelled" };
+            return { ...state, status: STATUS.CANCEL_FAILED };
+        case "job_cancelled":
+            return { ...state, status: STATUS.CANCELLED };
         case "job_error":
             return { ...state, status: STATUS.ERROR, error: action.message, errorCode: action.code };
         case "error":
@@ -73,7 +74,7 @@ export function useAnalysisJob() {
     const [state, dispatch] = useReducer(eventReducer, initialState);
     const eventSourceRef = useRef(null);
     
-    const cleanupStream = useCallback(() => {
+    const closeStream = useCallback(() => {
         if (eventSourceRef.current) {
             eventSourceRef.current.close();
             eventSourceRef.current = null;
@@ -82,12 +83,12 @@ export function useAnalysisJob() {
 
     // cleanup event stream on unmount
     useEffect(() => {
-        return () => cleanupStream();
-    }, [cleanupStream]);
+        return () => closeStream();
+    }, [closeStream]);
 
     // TODO: look into sending 'heartbeats' to the backend (abt every 15s) when an eventsource opens
     const startAnalysis = useCallback(async (file) => {
-        cleanupStream();
+        closeStream();
         dispatch({ type: "start_upload" });
         try {
             const jobId = await uploadFile(file);
@@ -98,31 +99,31 @@ export function useAnalysisJob() {
             
             EVENT_TYPES.forEach((type) => {
                 source.addEventListener(type, (e) => {
-                    dispatch({ type, ...JSON.parse(JSON.parse(e.data)) });
-                    if (TERMINAL.includes(type)) cleanupStream();
+                    dispatch({ type, ...JSON.parse(e.data) });
+                    if (TERMINAL.includes(type)) closeStream();
                 });
             });
             source.addEventListener("error", (e) => {
                 dispatch({ type: "error",  message: "Lost Connection" });
-                cleanupStream();    
+                closeStream();
             });
         } catch (err) {
             dispatch({ type: "error", message: err.message });
-            cleanupStream();
+            closeStream();
         }
-    }, [cleanupStream]);
+    }, [closeStream]);
 
     const cancelAnalysis = useCallback(async () => {
-        if (!state.jobId || state.status === STATUS.CANCEL_REQUESTED) return;
-        dispatch({ type: "cancel_requested" });
+        if (!state.jobId || state.status === STATUS.CANCELLING || state.status === STATUS.CANCELLED) return;
+        dispatch({ type: "cancelling" });
         try {
             const res = await cancelJob(state.jobId);
-            if (res) throw err;
-            cleanupStream();
-        } catch {
+            if (res.status !== 200) throw new Error(`Cancel request failed (${res.status})`);
+        } catch (err) {
+            console.error(err);
             dispatch({ type: "cancel_failed" });
         }
-    });
+    }, [closeStream, state]);
 
     return {
         state,

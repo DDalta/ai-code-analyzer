@@ -21,5 +21,5 @@ export async function uploadFile(file) {
 
 export async function cancelJob(jobId) {
     const response = await axios.post(`/api/jobs/${jobId}/cancel`);
-    return response.data;
+    return response;
 }

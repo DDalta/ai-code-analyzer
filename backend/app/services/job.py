@@ -26,7 +26,7 @@ class Job:
     async def publish(self, event: BaseModel) -> None:
         '''Publish an event and notify any readers.'''
         async with self._condition:
-            self.events.append(event.model_dump())
+            self.events.append(event.model_dump(mode="json"))
             self._condition.notify_all()
 
     async def finish(self, status: str) -> None:
