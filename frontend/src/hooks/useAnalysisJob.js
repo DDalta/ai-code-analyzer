@@ -134,8 +134,16 @@ export function useAnalysisJob() {
         endJob();
     }, [endJob])
 
+    const jobProgress = useMemo(() => {
+        const chunks = Object.values(state.chunks);
+        const chunksCompleted = chunks.filter((c) => c.status === "done" || c.status === "error").length
+        const percent = state.totalChunks ? Math.round((chunksCompleted / state.totalChunks) * 100) : 0;
+        return percent;
+    }, [state])
+
     return {
         state,
+        jobProgress,
         startAnalysis,
         cancelAnalysis,
         reset
