@@ -28,7 +28,6 @@ class ChunkStarted(BaseModel):
 class LLMToken(BaseModel):
     '''A piece of the LLM response.'''
     type: Literal['llm_token'] = 'llm_token'
-    section: str = 'review'
     text: str
     chunk_index: int
 

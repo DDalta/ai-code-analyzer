@@ -26,7 +26,7 @@ export default function BottomMenu({ state, cancelAnalysis }) {
             </button>
         </div>
         <h3 className="my-auto py-1 text-center bg-bg">
-          { status === "start_upload" && "Uploading file to server..." }
+          { status === "start_upload" && `Uploading ${fileName} to server...` }
           { status === "waiting" && "Waiting for stream..." }
           { status === "streaming" && "Receiving streamed analysis..." }
           { status === "cancelling" && "Cancelling..." }

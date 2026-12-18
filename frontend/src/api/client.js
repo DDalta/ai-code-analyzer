@@ -20,6 +20,11 @@ export async function uploadFile(file) {
 }
 
 export async function cancelJob(jobId) {
-    const response = await axios.post(`/api/jobs/${jobId}/cancel`);
-    return response;
+    try {
+        const response = await axios.post(`/api/jobs/${jobId}/cancel`);
+        return response.data;
+    } catch (err) {
+        console.error("Cancel failed: ", err);
+        throw err;
+    }
 }
