@@ -53,7 +53,7 @@ async def stream_events(
     async for event_id, event in job.subscribe(start):
         yield format_sse(event_id, event)
 
-@router.post('jobs/{job_id}/cancel')
+@router.post('/jobs/{job_id}/cancel')
 async def cancel_job(job_id: str):
     job_manager.cancel(job_id)
     return {'job_id': job_id, 'status': 'cancelling'}

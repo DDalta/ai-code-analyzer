@@ -25,7 +25,7 @@ class JobManager:
 
     def cancel(self, job_id: str) -> None:
         job = self._jobs.get(job_id)
-        if Job is None:
+        if job is None:
             raise JobNotFound(f'Job {job_id} does not exist or has expired.')
         if job.status == "running":
             job.task.cancel()

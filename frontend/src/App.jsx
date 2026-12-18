@@ -22,7 +22,7 @@ function App() {
             <div className="flex-1 flex flex-col">
               <AnalysisViewer content={summary} status={status}/>
             </div>
-            <BottomMenu status={status} file={fileName} language={language} error={error}/>
+            <BottomMenu state={state} cancelAnalysis={cancelAnalysis}/>
           </div>
         )
       }
