@@ -27,6 +27,10 @@
   --base-width: 60%;
   --code-width: 80%;
 
+  --button_radius: 0.75em;
+  --button_color: #e8e8e8;
+  --button_outline_color: #000000;
+
   font: 18px/145% var(--lexend);
   letter-spacing: 0.1rem;
   color-scheme: light dark;
@@ -52,8 +56,11 @@
     --accent: #c084fc;
     --accent-bg: rgba(192, 132, 252, 0.15);
     --accent-border: rgba(192, 132, 252, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+
+    --button_color: #828ea1;
+    --button_outline_color: #16171d;
+
     font-variation-settings: "GRAD" -50;
   }
 }
@@ -117,10 +124,10 @@ code {
   background: var(--code-bg);
 }
 
-/* button,
+button,
 .menuButton {
   
-} */
+}
 
 .icon, svg {
   width: 2.5rem;
