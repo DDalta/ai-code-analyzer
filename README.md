@@ -17,6 +17,10 @@ At any point during the job, the user can cancel and start a new analysis. After
 
 The analysis result can then be downloaded to the user’s system. 
 
+The app currently only supports API requests to Google's Gemini and Anthropic's Claude.
+
+Supported code files: .py, .rs, .c, .cpp, .cs, .h, .js, .jsx, .ts, .tsx, .java, .go, .rb, .php, .sh, .sql, .html, .css, .json, .yaml, .yml, .md
+
 ## Running the Application
 Starting front end:
 ```npm start dev```
