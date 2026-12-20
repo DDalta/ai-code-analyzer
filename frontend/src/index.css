@@ -29,10 +29,13 @@
 
   --button-radius: 0.75em;
   --button-color: #ebe4cc;
-  --button-outline-color: #000000;
+  --button-outline-color: #373737;
   --button-disabled-color: #6e674c;
   --menu-bar-color: #e0d6ae;
   --progress-bar-color: #d8c05e;
+  --icon-color: #33363F;
+  --icon-disabled-color: #737357;
+
 
   font: 18px/145% var(--lexend);
   letter-spacing: 0.1rem;
@@ -62,11 +65,12 @@
     --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
 
     --button-color: #828ea1;
-    --button-outline_color: #16171d;
-    --button-disabled-color: #c5b36b;
-    --menu-bar-color: #e0d6ae;
-    --progress-bar-color: #d8c05e;
-
+    --button-outline-color: #21222e;
+    --button-disabled-color: #16171f;
+    --menu-bar-color: #2e303a;
+    --progress-bar-color: #828ea1;
+    --icon-color: #23252c;
+    --icon-disabled-color: #262136;
 
     font-variation-settings: "GRAD" -50;
   }

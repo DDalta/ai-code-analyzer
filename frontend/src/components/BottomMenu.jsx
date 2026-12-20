@@ -38,7 +38,7 @@ export default function BottomMenu({ state, jobProgress, cancelAnalysis, reset }
               </Button>
             )
           }
-          <span className="absolute -top-1 left-0 h-1 w-full bg-(--progress-bar-color) dark:bg-slate-400 rounded-sm transition-all duration-300 ease-out" style={{ width: `${jobProgress}%` }}></span>
+          <span className="absolute -top-1 left-0 h-1 w-full bg-(--progress-bar-color) rounded-sm transition-all duration-300 ease-out" style={{ width: `${jobProgress}%` }}></span>
         </div>
         <h3 className="my-auto py-1 text-center bg-bg">
           { status === "start_upload" && `Uploading ${fileName} to server...` }
