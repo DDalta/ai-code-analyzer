@@ -30,6 +30,13 @@ export default function AnalysisViewer({content, status}) {
         </SyntaxHighlighter>
       )
     },
+    li : ({className, children, ...props}) => {
+      return (
+        <li className={`${className} analysis-li`} {...props}>
+          {children}
+        </li>
+      )
+    },
   }
 
 
@@ -37,7 +44,7 @@ export default function AnalysisViewer({content, status}) {
   return (
     <>
       <h2>Analysis Report</h2>
-      <div className="flex-1 bg-code-bg border-code-bg border rounded-xl px-5 pb-32 pt-2 shadow-xl">
+      <div className="flex-1 bg-code-bg border-code-bg border rounded-xl px-5 pb-32 pt-4 shadow-xl">
         {/* https://strapi.io/blog/react-markdown-complete-guide-security-styling#adding-syntax-highlighting-to-code-blocks */}
         <ReactMarkdown 
           remarkPlugins={[remarkGfm]}

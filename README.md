@@ -21,6 +21,7 @@ The analysis result can then be downloaded to the user’s system.
 Stuff I would want to add/change if I ever returned to this project.
 - Containerize the frontend and backend with Docker and add CI that runs the test suites on every push.
 - Store results in a database to allow users to return and view their analysis.
+- Add support for latex rendering.
 - Add a retry feature for when the backend fails to connect to the LLM.
 - More tests for the API.
 - Maybe add support for a local model?

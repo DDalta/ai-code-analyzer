@@ -36,6 +36,8 @@
   --icon-color: #33363F;
   --icon-disabled-color: #737357;
 
+  --code-block-color: #e2dac0;
+  --p-text-color: black;
 
   font: 18px/145% var(--lexend);
   letter-spacing: 0.1rem;
@@ -71,6 +73,9 @@
     --progress-bar-color: #828ea1;
     --icon-color: #23252c;
     --icon-disabled-color: #262136;
+
+    --code-block-color: #181c30;
+    --p-text-color: white;
 
     font-variation-settings: "GRAD" -50;
   }
@@ -132,10 +137,14 @@ code {
   font-size: 15px;
   line-height: 135%;
   padding: 4px 8px;
-  background: var(--code-bg);
+  background: var(--code-block-color);
 }
 
 .icon, svg {
   width: 2.5rem;
   height: 2.5rem;
+}
+
+.analysis-li, li {
+  margin: 2rem 0;
 }
