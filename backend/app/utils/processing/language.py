@@ -24,8 +24,7 @@ EXTENSION_TO_LANGUAGE = {
     ".json": "json",
     ".yaml": "yaml",
     ".yml": "yaml",
-    ".md": "markdown",
-    ".txt": "text",
+    ".md": "markdown"
 }
 
 
