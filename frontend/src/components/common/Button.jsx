@@ -1,13 +1,27 @@
 import React from 'react'
 
-function Button({ children, ...props }) {
+function Button({ children, disabled=false, ...props }) {
   return (
-    <button className="mx-2 border-none cursor-pointer rounded-(--button_radius) bg-(--button_outline_color)"
+    <button 
+      className="mx-2 border-none rounded-(--button-radius) bg-(--button-outline-color)"
+      disabled={disabled}
       {...props}
     >
-      <span className="block box-border p-1 aspect-square border-2 rounded-(--button_radius) bg-(--button_color) text-(--button_outline_color) -translate-y-[0.2em] hover:-translate-y-[0.33em] active:translate-y-0 transition-transform duration-100 ease-in-out">
-        {children}
-      </span>
+      {
+        disabled ? 
+        (
+          // figure out svg fill color
+          <span className="block box-border p-1 aspect-square border-2 rounded-(--button-radius) bg-(--button-disabled-color) border-(--button-disabled-color) fill-red-500">
+            {children}
+          </span>
+        ) 
+        : 
+        (
+          <span className="block box-border p-1 aspect-square border-2 rounded-(--button-radius) bg-(--button-color) text-(--button-outline-color) translate-y-[-0.2em] hover:translate-y-[-0.33em] active:translate-y-0 transition-transform duration-100 ease-in-out cursor-pointer">
+            {children}
+          </span>
+        )
+      }
     </button>
   )
 }

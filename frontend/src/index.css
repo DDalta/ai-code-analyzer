@@ -11,7 +11,7 @@
   --text-h: #1d271e;
   --bg: #eeede6;
   --border: #c7c7c7;
-  --code-bg: #e9e7de;
+  --code-bg: #e6e2d4;
   --accent: #aa3bff;
   --accent-bg: rgba(170, 59, 255, 0.1);
   --accent-border: rgba(170, 59, 255, 0.5);
@@ -27,9 +27,12 @@
   --base-width: 60%;
   --code-width: 80%;
 
-  --button_radius: 0.75em;
-  --button_color: #e8e8e8;
-  --button_outline_color: #000000;
+  --button-radius: 0.75em;
+  --button-color: #ebe4cc;
+  --button-outline-color: #000000;
+  --button-disabled-color: #6e674c;
+  --menu-bar-color: #e0d6ae;
+  --progress-bar-color: #d8c05e;
 
   font: 18px/145% var(--lexend);
   letter-spacing: 0.1rem;
@@ -58,8 +61,12 @@
     --accent-border: rgba(192, 132, 252, 0.5);
     --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
 
-    --button_color: #828ea1;
-    --button_outline_color: #16171d;
+    --button-color: #828ea1;
+    --button-outline_color: #16171d;
+    --button-disabled-color: #c5b36b;
+    --menu-bar-color: #e0d6ae;
+    --progress-bar-color: #d8c05e;
+
 
     font-variation-settings: "GRAD" -50;
   }
@@ -122,11 +129,6 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
-}
-
-button,
-.menuButton {
-  
 }
 
 .icon, svg {
