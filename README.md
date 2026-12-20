@@ -17,6 +17,13 @@ At any point during the job, the user can cancel and start a new analysis. After
 
 The analysis result can then be downloaded to the user’s system. 
 
+## Running the Application
+Starting front end:
+```npm start dev```
+
+Starting back end:
+```uv run uvicorn app.main:app --port 3000```
+
 ## Potential TODO
 Stuff I would want to add/change if I ever returned to this project.
 - Containerize the frontend and backend with Docker and add CI that runs the test suites on every push.
